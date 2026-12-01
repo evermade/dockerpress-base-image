@@ -88,7 +88,7 @@ ADD --checksum=sha256:3392582988a273a87ab5043ee1b2c9c17a2c3c00580bf9326c47a2e0aa
 FROM fetch_cosign_$TARGETARCH AS build_cosign
 
 # Download trusted root keys from https://github.com/sigstore/root-signing
-ADD --checksum=sha256:836bff947925edfc23eb9ce17af66fb1e43bb5e2bdd240520985ae52b585eae9 --chmod=444 https://raw.githubusercontent.com/sigstore/root-signing/refs/heads/main/metadata/root_history/10.root.json /tmp/sigstore-root.json
+ADD --checksum=sha256:27aea7e372aa7864065174f0661784fcf8b0e28b1dbfebeada31a0f1fb19167f --chmod=444 https://raw.githubusercontent.com/sigstore/root-signing/refs/heads/main/metadata/root_history/16.root.json /tmp/sigstore-root.json
 
 # Download the Go signing key, fingerprint EB4C1BFD4F042F6DDDCCEC917721F63BD38B4796
 ADD --checksum=sha256:54dea5f6c2a26091578cf52a999cebc6b64df478d37ad4dce96376b711e3b27c --chmod=444 https://dl.google.com/dl/linux/linux_signing_key.pub /tmp/go-key.asc
@@ -282,8 +282,8 @@ FROM base AS build_php_exts
 ARG DEBIAN_FRONTEND="noninteractive"
 
 # Download PIE from https://github.com/php/pie/releases
-ARG PIE_VERSION="1.6.0"
-ADD --checksum=sha256:81041b276f4e23dfdfa6dc941e5745f9adec824a1bcf6141e226181ef43f519e --chmod=555 https://github.com/php/pie/releases/download/$PIE_VERSION/pie.phar /usr/local/bin/pie
+ARG PIE_VERSION="1.6.1"
+ADD --checksum=sha256:e99400532e25cd3b65cb7b6688df93c9296a689f01bb0a4471869a3cbbac83ba --chmod=555 https://github.com/php/pie/releases/download/$PIE_VERSION/pie.phar /usr/local/bin/pie
 
 # PIE package versions from https://packagist.org/extensions
 ARG IGBINARY_VERSION="3.2.17RC1"
@@ -389,7 +389,7 @@ FROM base AS build_modsec
 ARG DEBIAN_FRONTEND="noninteractive"
 
 # Download the ModSecurity Git repository (branch: v3/master)
-ARG MODSEC_CHECKOUT="475aece84b0823a4318cf31c558a9584d660dc47"
+ARG MODSEC_CHECKOUT="44d09386fe68b87123291bd13d90fa8e514f347d"
 ADD --checksum=$MODSEC_CHECKOUT --keep-git-dir https://github.com/owasp-modsecurity/ModSecurity.git#$MODSEC_CHECKOUT /usr/src/ModSecurity
 
 RUN --mount=type=cache,sharing=private,target=/var/cache/apt \
