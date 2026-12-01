@@ -93,6 +93,9 @@ ADD --checksum=sha256:836bff947925edfc23eb9ce17af66fb1e43bb5e2bdd240520985ae52b5
 # Download the Go signing key, fingerprint EB4C1BFD4F042F6DDDCCEC917721F63BD38B4796
 ADD --checksum=sha256:54dea5f6c2a26091578cf52a999cebc6b64df478d37ad4dce96376b711e3b27c --chmod=444 https://dl.google.com/dl/linux/linux_signing_key.pub /tmp/go-key.asc
 
+# Legacy go-tuf (v0.x) is deprecated, v2 ships a different CLI
+ARG TUF_CLIENT_VERSION="v0.7.1"
+
 RUN --mount=type=cache,sharing=private,target=/root/go \
 	--mount=type=cache,sharing=private,target=/usr/local/go \
 	\
@@ -105,7 +108,7 @@ RUN --mount=type=cache,sharing=private,target=/root/go \
 	tar --extract --directory /usr/local --file /tmp/go.tar.gz; \
 	export PATH=$PATH:/usr/local/go/bin:~/go/bin; \
 	go version; \
-	go install github.com/theupdateframework/go-tuf/cmd/tuf-client@latest; \
+	go install "github.com/theupdateframework/go-tuf/cmd/tuf-client@$TUF_CLIENT_VERSION"; \
 	tuf-client init https://tuf-repo-cdn.sigstore.dev sigstore-root.json; \
 	tuf-client get https://tuf-repo-cdn.sigstore.dev artifact.pub > artifact.pub; \
 	cat cosign-kms.sigstore.json | jq -r .messageSignature.signature | base64 -d > cosign-kms.sig.decoded; \
