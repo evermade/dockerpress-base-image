@@ -11,7 +11,7 @@
 
 # Versions of tools downloaded in architecture specific stages
 ARG COSIGN_VERSION="3.1.6"
-ARG GO_VERSION="1.27.4"
+ARG GO_VERSION="1.27.5"
 
 FROM docker.io/library/php:8.5.13-fpm-trixie@sha256:7fd2766bd3bb6efcfb49591e4bf014e123c18f01149093bd508525c6bdf0cf9f AS base
 
@@ -70,8 +70,8 @@ ADD --checksum=sha256:318a99ade4156a0c4113aa983b46c0a0830fa7896a096c63121ee47b61
 
 # Download go from https://go.dev/dl/
 ARG GO_VERSION
-ADD --checksum=sha256:f8a184c1bdff47904fe93d616f9196a6baeb01fb932740f6b8bafaa547797bd4 --chmod=444 https://go.dev/dl/go$GO_VERSION.linux-amd64.tar.gz.asc /tmp/go.tar.gz.asc
-ADD --checksum=sha256:7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840 --chmod=444 https://go.dev/dl/go$GO_VERSION.linux-amd64.tar.gz /tmp/go.tar.gz
+ADD --checksum=sha256:023d73946d665cfbb8b175dc08c61860b0792161f60a4f5c78a156e6f95d15d8 --chmod=444 https://go.dev/dl/go$GO_VERSION.linux-amd64.tar.gz.asc /tmp/go.tar.gz.asc
+ADD --checksum=sha256:174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91 --chmod=444 https://go.dev/dl/go$GO_VERSION.linux-amd64.tar.gz /tmp/go.tar.gz
 
 FROM base AS fetch_cosign_arm64
 
@@ -82,8 +82,8 @@ ADD --checksum=sha256:bbb2ebc765f483cf9fac42da8763dddc2b55b350ee12ea0c44a520a6d6
 
 # Download go from https://go.dev/dl/
 ARG GO_VERSION
-ADD --checksum=sha256:560d3e9154e52cc9e206472c3636d9bed5573cb7cf8c17c0feba2612e6ff5e8b --chmod=444 https://go.dev/dl/go$GO_VERSION.linux-arm64.tar.gz.asc /tmp/go.tar.gz.asc
-ADD --checksum=sha256:3392582988a273a87ab5043ee1b2c9c17a2c3c00580bf9326c47a2e0aaaeac92 --chmod=444 https://go.dev/dl/go$GO_VERSION.linux-arm64.tar.gz /tmp/go.tar.gz
+ADD --checksum=sha256:7f4b4c491c18c41984472a57de058738066911faebd76aa70c5f8e73c0b3d6d1 --chmod=444 https://go.dev/dl/go$GO_VERSION.linux-arm64.tar.gz.asc /tmp/go.tar.gz.asc
+ADD --checksum=sha256:6646f0fca41f88090aef3ebbfc2b93a80b33c329f16f8a140302809eea0ebbdb --chmod=444 https://go.dev/dl/go$GO_VERSION.linux-arm64.tar.gz /tmp/go.tar.gz
 
 FROM fetch_cosign_$TARGETARCH AS build_cosign
 
@@ -122,9 +122,9 @@ FROM base AS build_python
 ARG DEBIAN_FRONTEND="noninteractive"
 
 # Download the latest stable Python source from https://www.python.org/downloads/source/
-ENV PYTHON_VERSION="3.14.10"
-ADD --checksum=sha256:9d7c82682555f5be998a41f90c52b96e8605ba96cab61590a8ee29ebdeb24b0e --chmod=444 https://www.python.org/ftp/python/$PYTHON_VERSION/Python-$PYTHON_VERSION.tar.xz.sigstore /opt/python.tar.xz.sigstore
-ADD --checksum=sha256:de414a57119abef52784d8993e341d53aed635fc2b05c2607d9f98a2c5b72032 --chmod=444 https://www.python.org/ftp/python/$PYTHON_VERSION/Python-$PYTHON_VERSION.tar.xz /opt/python.tar.xz
+ENV PYTHON_VERSION="3.14.11"
+ADD --checksum=sha256:97d30324a7a2d0890fa5a4851ffeec1f4bd40a4d7eeba388e18255ce012bdaa8 --chmod=444 https://www.python.org/ftp/python/$PYTHON_VERSION/Python-$PYTHON_VERSION.tar.xz.sigstore /opt/python.tar.xz.sigstore
+ADD --checksum=sha256:700b6544c39dab58dcde2d9358e77a3408995aa1bf9fa6eb51105432fe4e6335 --chmod=444 https://www.python.org/ftp/python/$PYTHON_VERSION/Python-$PYTHON_VERSION.tar.xz /opt/python.tar.xz
 
 COPY --from=build_cosign /usr/local/bin/cosign /usr/local/bin/cosign
 
@@ -244,9 +244,9 @@ FROM base AS build_wp_cli
 ADD --checksum=sha256:69b4633330b4a4bc7ac4de4981b43d3e60d9a3438a2d5246b8e3a0899000dc7c --chmod=444 https://raw.githubusercontent.com/wp-cli/builds/64482c7ceaca9253828b1efef392f6297cf89d8e/wp-cli.pgp /tmp/wp-cli-key.asc
 
 # Download WP-CLI binary, signature and bash tab completions from https://github.com/wp-cli/wp-cli/releases
-ARG WP_CLI_VERSION="2.12.0"
-ADD --checksum=sha256:9c2f9d93968d68ad2a8fa60eaf8f916f163740977be031b38d9ca6202e82b5be --chmod=444 https://github.com/wp-cli/wp-cli/releases/download/v$WP_CLI_VERSION/wp-cli-$WP_CLI_VERSION.phar.asc /usr/local/bin/wp.asc
-ADD --checksum=sha256:ce34ddd838f7351d6759068d09793f26755463b4a4610a5a5c0a97b68220d85c --chmod=444 https://github.com/wp-cli/wp-cli/releases/download/v$WP_CLI_VERSION/wp-cli-$WP_CLI_VERSION.phar /usr/local/bin/wp
+ARG WP_CLI_VERSION="3.0.1"
+ADD --checksum=sha256:6f34d14e74a31294a3b9747d08927238c0fc0b1c225afe72a6ee41bfb0724a10 --chmod=444 https://github.com/wp-cli/wp-cli/releases/download/v$WP_CLI_VERSION/wp-cli-$WP_CLI_VERSION.phar.asc /usr/local/bin/wp.asc
+ADD --checksum=sha256:9fa301a5a49818abc77f5a0c70656978487cefc53150c1abc3ac2562d733a161 --chmod=444 https://github.com/wp-cli/wp-cli/releases/download/v$WP_CLI_VERSION/wp-cli-$WP_CLI_VERSION.phar /usr/local/bin/wp
 ADD --checksum=sha256:443ca0610ccae8d2d6aceba0ec4aa7929b87ed6cf54f666afed18d663a18a395 --chmod=444 https://raw.githubusercontent.com/wp-cli/wp-cli/v$WP_CLI_VERSION/utils/wp-completion.bash /etc/wp-completion.bash
 
 RUN set -eux; \
@@ -282,8 +282,8 @@ FROM base AS build_php_exts
 ARG DEBIAN_FRONTEND="noninteractive"
 
 # Download PIE from https://github.com/php/pie/releases
-ARG PIE_VERSION="1.6.1"
-ADD --checksum=sha256:e99400532e25cd3b65cb7b6688df93c9296a689f01bb0a4471869a3cbbac83ba --chmod=555 https://github.com/php/pie/releases/download/$PIE_VERSION/pie.phar /usr/local/bin/pie
+ARG PIE_VERSION="1.6.4"
+ADD --checksum=sha256:16e87b4e3870dc3045690afaf0b6833dab4af23b418cebd121aedb96ffe1946d --chmod=555 https://github.com/php/pie/releases/download/$PIE_VERSION/pie.phar /usr/local/bin/pie
 
 # PIE package versions from https://packagist.org/extensions
 ARG IGBINARY_VERSION="3.2.17RC1"
@@ -388,7 +388,7 @@ FROM base AS build_modsec
 ARG DEBIAN_FRONTEND="noninteractive"
 
 # Download the ModSecurity Git repository (branch: v3/master)
-ARG MODSEC_CHECKOUT="44d09386fe68b87123291bd13d90fa8e514f347d"
+ARG MODSEC_CHECKOUT="98f35453fc7e555bf7e2a1ed663e4b908bbada55"
 ADD --checksum=$MODSEC_CHECKOUT --keep-git-dir https://github.com/owasp-modsecurity/ModSecurity.git#$MODSEC_CHECKOUT /usr/src/ModSecurity
 
 RUN --mount=type=cache,sharing=private,target=/var/cache/apt \
@@ -425,8 +425,8 @@ ENV NGX_BROTLI_GIT_COMMIT="53e0fb55f250f48fe80c0ddbf6c0f7103cdbaae1"
 ADD --checksum=$NGX_BROTLI_GIT_COMMIT https://github.com/google/ngx_brotli.git#$NGX_BROTLI_GIT_COMMIT /opt/ngx_brotli
 
 # Download nginx cache purge module from https://salsa.debian.org/nginx-team/libnginx-mod-http-cache-purge
-ENV LIBNGINX_MOD_HTTP_CACHE_PURGE_GIT_COMMIT="1933c6474d9de118e7efbbd495c845ea4cde27ec"
-ADD --checksum=sha256:aacf667d791e8c0e905c24d90330c4e3bafb0d56404b61ba584b85b6c28af868 --unpack=true https://salsa.debian.org/nginx-team/libnginx-mod-http-cache-purge/-/archive/$LIBNGINX_MOD_HTTP_CACHE_PURGE_GIT_COMMIT/libnginx-mod-http-cache-purge-$LIBNGINX_MOD_HTTP_CACHE_PURGE_GIT_COMMIT.tar.gz /opt/
+ENV LIBNGINX_MOD_HTTP_CACHE_PURGE_GIT_COMMIT="22c97ca3722e88add864fd907dbf2e5c49a6d595"
+ADD --checksum=sha256:d3d76b498df1e57485ff92e4322c8ddcc054e974a301f0e508cf4f6268e698c1 --unpack=true https://salsa.debian.org/nginx-team/libnginx-mod-http-cache-purge/-/archive/$LIBNGINX_MOD_HTTP_CACHE_PURGE_GIT_COMMIT/libnginx-mod-http-cache-purge-$LIBNGINX_MOD_HTTP_CACHE_PURGE_GIT_COMMIT.tar.gz /opt/
 
 # Download nginx geoip2 purge module from https://salsa.debian.org/nginx-team/libnginx-mod-http-geoip2
 ENV LIBNGINX_MOD_HTTP_GEOIP2_GIT_COMMIT="17a5e04cc1ea18ecbdbdfc3bdd1504bc434fe0bf"
@@ -437,8 +437,8 @@ ENV HEADERS_MORE_NGINX_MODULE_GIT_COMMIT="e30b10e0bb1cfb042d76ba3a865410ff95d656
 ADD --checksum=sha256:7ae52431c2dd9dd98970d05b4b017e55b9261af1bdfdbf827633daf730503503 --unpack=true https://github.com/openresty/headers-more-nginx-module/archive/$HEADERS_MORE_NGINX_MODULE_GIT_COMMIT.tar.gz /opt/
 
 # Download the ModSecurity-nginx module from https://github.com/owasp-modsecurity/ModSecurity-nginx
-ARG MODSEC_NGX_CHECKOUT="8de0e0ec5b786d9a6f2d23133f63eced730b2f7d"
-ADD --checksum=sha256:4f102e3ebc7fe71571e2451461d1b50e5c92925274ca28ef27a9459aba60678e --unpack=true https://github.com/owasp-modsecurity/ModSecurity-nginx/archive/$MODSEC_NGX_CHECKOUT.tar.gz /opt/
+ARG MODSEC_NGX_CHECKOUT="8fc992d721b82261831f986d76187aa57d84ec95"
+ADD --checksum=sha256:3ba60a3a94bacb2dc348f4396492e78c6e261899ffe9dc34898e7505a88fc83f --unpack=true https://github.com/owasp-modsecurity/ModSecurity-nginx/archive/$MODSEC_NGX_CHECKOUT.tar.gz /opt/
 
 # Copy built ModSecurity libs
 COPY --from=build_modsec /usr/local/modsecurity/ /usr/local/modsecurity/
