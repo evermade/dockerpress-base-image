@@ -13,7 +13,7 @@
 ARG COSIGN_VERSION="3.1.6"
 ARG GO_VERSION="1.27.5"
 
-FROM docker.io/library/php:8.4.28-fpm-trixie@sha256:495ab94788034640ddd6fb313476e75570261622c42704e5ae02047b8d934ea0 AS base
+FROM docker.io/library/php:8.4.29-fpm-trixie@sha256:6a8a761e2d77262f5fc75ed5682161d24fc0806cc69aebcc3f052c17175f278f AS base
 
 # Builders aren't interactive
 ARG DEBIAN_FRONTEND="noninteractive"

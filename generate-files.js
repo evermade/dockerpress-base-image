@@ -16,28 +16,28 @@ const versions = {
 		defaultPHPVersion: "8.3",
 		phpVersions: {
 			8.2: {
-				// https://hub.docker.com/layers/library/php/8.2.36-fpm-trixie/
+				// https://hub.docker.com/layers/library/php/8.2.37-fpm-trixie/
 				image:
-					"docker.io/library/php:8.2.36-fpm-trixie@sha256:66247f3e15ad735951c06af08e8b4bedb20874ea9464039146f2f0fad0ca9616",
-				version: "8.2.36",
+					"docker.io/library/php:8.2.37-fpm-trixie@sha256:c82c6ffc25a0b05b2771aa4285cc106b78dd9d2167b13d110d0f5d4d415a188d",
+				version: "8.2.37",
 			},
 			8.3: {
-				// https://hub.docker.com/layers/library/php/8.3.37-fpm-trixie/
+				// https://hub.docker.com/layers/library/php/8.3.38-fpm-trixie/
 				image:
-					"docker.io/library/php:8.3.37-fpm-trixie@sha256:e8d97ebb4e9c47c71993ed9367a96374c2d033facf16ff2e930e4e4a7c06ca6f",
-				version: "8.3.37",
+					"docker.io/library/php:8.3.38-fpm-trixie@sha256:93fdae7b5c595073761b0118d9562d5126674e392e04f49d8e63cf514a6f5e00",
+				version: "8.3.38",
 			},
 			8.4: {
-				// https://hub.docker.com/layers/library/php/8.4.28-fpm-trixie/
+				// https://hub.docker.com/layers/library/php/8.4.29-fpm-trixie/
 				image:
-					"docker.io/library/php:8.4.28-fpm-trixie@sha256:495ab94788034640ddd6fb313476e75570261622c42704e5ae02047b8d934ea0",
-				version: "8.4.28",
+					"docker.io/library/php:8.4.29-fpm-trixie@sha256:6a8a761e2d77262f5fc75ed5682161d24fc0806cc69aebcc3f052c17175f278f",
+				version: "8.4.29",
 			},
 			8.5: {
-				// https://hub.docker.com/layers/library/php/8.5.13-fpm-trixie/
+				// https://hub.docker.com/layers/library/php/8.5.14-fpm-trixie/
 				image:
-					"docker.io/library/php:8.5.13-fpm-trixie@sha256:7fd2766bd3bb6efcfb49591e4bf014e123c18f01149093bd508525c6bdf0cf9f",
-				version: "8.5.13",
+					"docker.io/library/php:8.5.14-fpm-trixie@sha256:57107637447765c183f75bf4e1841f33439e9fb4c10329cbc3b740f2c9971500",
+				version: "8.5.14",
 			},
 		},
 	},
