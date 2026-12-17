@@ -303,6 +303,9 @@ RUN --mount=type=cache,sharing=private,target=/var/cache/apt \
 	# Install build dependencies to compile PHP extensions
 	apt-get update; \
 	apt-get install -y --no-install-recommends \
+		# ffi
+		libffi-dev \
+		\
 		# gd
 		libavif-dev \
 		libfreetype6-dev \
@@ -336,6 +339,7 @@ RUN --mount=type=cache,sharing=private,target=/var/cache/apt \
 	docker-php-ext-install -j"$(nproc)" \
 		bcmath \
 		exif \
+		ffi \
 		gd \
 		intl \
 		mysqli \
@@ -343,6 +347,9 @@ RUN --mount=type=cache,sharing=private,target=/var/cache/apt \
 		soap \
 		zip \
 	; \
+	\
+	# Disable ffi extension load by default, enable downstream with docker-php-ext-enable ffi
+	mv /usr/local/etc/php/conf.d/docker-php-ext-ffi.ini /usr/local/etc/php/conf.d/docker-php-ext-ffi.ini.disabled; \
 	\
 	# Compile, install and enable PECL extensions via PIE (igbinary must come before redis)
 	pie install --no-build-tools-check --no-system-dependencies-check "igbinary/igbinary:$IGBINARY_VERSION"; \
