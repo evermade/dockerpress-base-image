@@ -10,7 +10,7 @@
 
 
 # Versions of tools downloaded in architecture specific stages
-ARG COSIGN_VERSION="3.1.6"
+ARG COSIGN_VERSION="3.1.7"
 ARG GO_VERSION="1.27.5"
 
 FROM docker.io/library/php:8.2.37-fpm-trixie@sha256:c82c6ffc25a0b05b2771aa4285cc106b78dd9d2167b13d110d0f5d4d415a188d AS base
@@ -65,8 +65,8 @@ FROM base AS fetch_cosign_amd64
 
 # Download cosign from https://github.com/sigstore/cosign/releases
 ARG COSIGN_VERSION
-ADD --checksum=sha256:08a51657fa371fa91b518c13ba3491402762b31f97e00dd1b4054a8222630faf --chmod=444 https://github.com/sigstore/cosign/releases/download/v$COSIGN_VERSION/cosign-linux-amd64-kms.sigstore.json /tmp/cosign-kms.sigstore.json
-ADD --checksum=sha256:318a99ade4156a0c4113aa983b46c0a0830fa7896a096c63121ee47b610a94c6 --chmod=444 https://github.com/sigstore/cosign/releases/download/v$COSIGN_VERSION/cosign-linux-amd64 /tmp/cosign
+ADD --checksum=sha256:f42f460062c12d8338300f9036401dc887b249528ad7638c6388141c3a4e78c7 --chmod=444 https://github.com/sigstore/cosign/releases/download/v$COSIGN_VERSION/cosign-linux-amd64-kms.sigstore.json /tmp/cosign-kms.sigstore.json
+ADD --checksum=sha256:51c91de4d1a42872db0067b48518175e8cb08f6c1d53c21bdc8cb1c552f53afe --chmod=444 https://github.com/sigstore/cosign/releases/download/v$COSIGN_VERSION/cosign-linux-amd64 /tmp/cosign
 
 # Download go from https://go.dev/dl/
 ARG GO_VERSION
@@ -77,8 +77,8 @@ FROM base AS fetch_cosign_arm64
 
 # Download cosign from https://github.com/sigstore/cosign/releases
 ARG COSIGN_VERSION
-ADD --checksum=sha256:5f635740aa77add2eb55d955483133ae07fa18a71bf98475e95759e5b4f03b75 --chmod=444 https://github.com/sigstore/cosign/releases/download/v$COSIGN_VERSION/cosign-linux-arm64-kms.sigstore.json /tmp/cosign-kms.sigstore.json
-ADD --checksum=sha256:bbb2ebc765f483cf9fac42da8763dddc2b55b350ee12ea0c44a520a6d6d52334 --chmod=444 https://github.com/sigstore/cosign/releases/download/v$COSIGN_VERSION/cosign-linux-arm64 /tmp/cosign
+ADD --checksum=sha256:f2772f94b0041b311922ae6a4408c417e5f1b2a2cf2a9e06f33152e2df56ab54 --chmod=444 https://github.com/sigstore/cosign/releases/download/v$COSIGN_VERSION/cosign-linux-arm64-kms.sigstore.json /tmp/cosign-kms.sigstore.json
+ADD --checksum=sha256:c84ae4e7cf6e53144927a255cc74f160d737d916332d2e78eec681ec33b90977 --chmod=444 https://github.com/sigstore/cosign/releases/download/v$COSIGN_VERSION/cosign-linux-arm64 /tmp/cosign
 
 # Download go from https://go.dev/dl/
 ARG GO_VERSION
@@ -88,13 +88,13 @@ ADD --checksum=sha256:6646f0fca41f88090aef3ebbfc2b93a80b33c329f16f8a140302809eea
 FROM fetch_cosign_$TARGETARCH AS build_cosign
 
 # Download trusted root keys from https://github.com/sigstore/root-signing
-ADD --checksum=sha256:27aea7e372aa7864065174f0661784fcf8b0e28b1dbfebeada31a0f1fb19167f --chmod=444 https://raw.githubusercontent.com/sigstore/root-signing/refs/heads/main/metadata/root_history/16.root.json /tmp/sigstore-root.json
+ADD --checksum=sha256:27aea7e372aa7864065174f0661784fcf8b0e28b1dbfebeada31a0f1fb19167f --chmod=444 https://raw.githubusercontent.com/sigstore/root-signing/refs/heads/main/metadata/root_history/16.root.json /tmp/root.json
 
 # Download the Go signing key, fingerprint EB4C1BFD4F042F6DDDCCEC917721F63BD38B4796
 ADD --checksum=sha256:54dea5f6c2a26091578cf52a999cebc6b64df478d37ad4dce96376b711e3b27c --chmod=444 https://dl.google.com/dl/linux/linux_signing_key.pub /tmp/go-key.asc
 
-# Legacy go-tuf (v0.x) is deprecated, v2 ships a different CLI
-ARG TUF_CLIENT_VERSION="v0.7.1"
+# Download tuf-client from https://github.com/theupdateframework/go-tuf/releases
+ARG TUF_CLIENT_VERSION="v2.6.0"
 
 RUN --mount=type=cache,sharing=private,target=/root/go \
 	--mount=type=cache,sharing=private,target=/usr/local/go \
@@ -108,9 +108,10 @@ RUN --mount=type=cache,sharing=private,target=/root/go \
 	tar --extract --directory /usr/local --file /tmp/go.tar.gz; \
 	export PATH=$PATH:/usr/local/go/bin:~/go/bin; \
 	go version; \
-	go install "github.com/theupdateframework/go-tuf/cmd/tuf-client@$TUF_CLIENT_VERSION"; \
-	tuf-client init https://tuf-repo-cdn.sigstore.dev sigstore-root.json; \
-	tuf-client get https://tuf-repo-cdn.sigstore.dev artifact.pub > artifact.pub; \
+	go install "github.com/theupdateframework/go-tuf/v2/examples/cli/tuf-client@$TUF_CLIENT_VERSION"; \
+	tuf-client init --url https://tuf-repo-cdn.sigstore.dev --file root.json; \
+	tuf-client get --url https://tuf-repo-cdn.sigstore.dev --turl https://tuf-repo-cdn.sigstore.dev/targets artifact.pub; \
+	mv tuf_download/artifact.pub artifact.pub; \
 	cat cosign-kms.sigstore.json | jq -r .messageSignature.signature | base64 -d > cosign-kms.sig.decoded; \
 	openssl dgst -sha256 -verify artifact.pub -signature cosign-kms.sig.decoded cosign; \
 	chmod +x cosign; \
@@ -263,9 +264,9 @@ FROM base AS build_crs
 ADD --checksum=sha256:b3ea4d3014e9386b61a12cadd986360b358996624b26f9fb6be0fc8a219873ca --chmod=444 https://coreruleset.org/security.asc /tmp/crs-key.asc
 
 # Download coreruleset from https://github.com/coreruleset/coreruleset/releases
-ARG MODSEC_CRS_VERSION="4.31.0"
-ADD --checksum=sha256:ad606547c466497f855a9508ebde1c38949a07fba7ce7737b29104178849b695 --chmod=444 https://github.com/coreruleset/coreruleset/releases/download/v$MODSEC_CRS_VERSION/coreruleset-$MODSEC_CRS_VERSION-minimal.tar.gz.asc /tmp/crs.tar.gz.asc
-ADD --checksum=sha256:70e8c32ea5b57962a9081c74b738a498dcd299b1fc32099de6444b8ca5cdd8f5 --chmod=444 https://github.com/coreruleset/coreruleset/releases/download/v$MODSEC_CRS_VERSION/coreruleset-$MODSEC_CRS_VERSION-minimal.tar.gz /tmp/crs.tar.gz
+ARG MODSEC_CRS_VERSION="4.32.0"
+ADD --checksum=sha256:a05b3d57f3b4a04d51b41ceb173928020f8df6d36ed2925ffe8d8ff0f66a7798 --chmod=444 https://github.com/coreruleset/coreruleset/releases/download/v$MODSEC_CRS_VERSION/coreruleset-$MODSEC_CRS_VERSION-minimal.tar.gz.asc /tmp/crs.tar.gz.asc
+ADD --checksum=sha256:becbc0aee4c02ef34916127292805b6cc0fcb3f6335dbf1cfa82dbf8e0576f9c --chmod=444 https://github.com/coreruleset/coreruleset/releases/download/v$MODSEC_CRS_VERSION/coreruleset-$MODSEC_CRS_VERSION-minimal.tar.gz /tmp/crs.tar.gz
 
 RUN set -eux; \
 	\
@@ -288,7 +289,7 @@ ADD --checksum=sha256:16e87b4e3870dc3045690afaf0b6833dab4af23b418cebd121aedb96ff
 # PIE package versions from https://packagist.org/extensions
 ARG IGBINARY_VERSION="3.2.17RC1"
 ARG IMAGICK_VERSION="3.8.1"
-ARG PHPREDIS_VERSION="6.3.0"
+ARG PHPREDIS_VERSION="6.4.0"
 ARG XDEBUG_VERSION="3.5.3"
 
 RUN --mount=type=cache,sharing=private,target=/var/cache/apt \
@@ -396,7 +397,7 @@ FROM base AS build_modsec
 ARG DEBIAN_FRONTEND="noninteractive"
 
 # Download the ModSecurity Git repository (branch: v3/master)
-ARG MODSEC_CHECKOUT="98f35453fc7e555bf7e2a1ed663e4b908bbada55"
+ARG MODSEC_CHECKOUT="3e7c72a5da28805b9b39b1f08da86eebe4b48aa1"
 ADD --checksum=$MODSEC_CHECKOUT --keep-git-dir https://github.com/owasp-modsecurity/ModSecurity.git#$MODSEC_CHECKOUT /usr/src/ModSecurity
 
 RUN --mount=type=cache,sharing=private,target=/var/cache/apt \
@@ -445,8 +446,8 @@ ENV HEADERS_MORE_NGINX_MODULE_GIT_COMMIT="e30b10e0bb1cfb042d76ba3a865410ff95d656
 ADD --checksum=sha256:7ae52431c2dd9dd98970d05b4b017e55b9261af1bdfdbf827633daf730503503 --unpack=true https://github.com/openresty/headers-more-nginx-module/archive/$HEADERS_MORE_NGINX_MODULE_GIT_COMMIT.tar.gz /opt/
 
 # Download the ModSecurity-nginx module from https://github.com/owasp-modsecurity/ModSecurity-nginx
-ARG MODSEC_NGX_CHECKOUT="31954fceaf12e0183ce90d60d225e34d47bcab28"
-ADD --checksum=sha256:87763b714911f9ac679dcd95762b2731a88306f933bcbe6351e0d9cfbb49720c --unpack=true https://github.com/owasp-modsecurity/ModSecurity-nginx/archive/$MODSEC_NGX_CHECKOUT.tar.gz /opt/
+ARG MODSEC_NGX_CHECKOUT="a09a58221eff802d6afd61665fa248cc20a74152"
+ADD --checksum=sha256:a1f0822fac393888a50331d9d35665b8f07e8c5786bfc42f9b91ebe3328e1b51 --unpack=true https://github.com/owasp-modsecurity/ModSecurity-nginx/archive/$MODSEC_NGX_CHECKOUT.tar.gz /opt/
 
 # Copy built ModSecurity libs
 COPY --from=build_modsec /usr/local/modsecurity/ /usr/local/modsecurity/
